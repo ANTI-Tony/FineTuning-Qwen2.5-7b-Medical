@@ -1,0 +1,54 @@
+### ============================================================
+### Stage 1 备选: QDoRA + Unsloth SFT 配置 (量化版本)
+### 新技术: QDoRA (4-bit量化DoRA) + Unsloth
+### 适用: 显存不足时使用 (16GB GPU 或需要更大batch)
+### ============================================================
+
+### model
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+### ============ 新技术配置 ============
+use_dora: true                          # DoRA: 权重分解LoRA
+use_unsloth: true                       # Unsloth: 训练加速
+quantization_bit: 4                     # 4-bit 量化，大幅降低显存
+quantization_method: bitsandbytes       # 使用 bitsandbytes 量化
+
+### dataset
+dataset: medical_sft
+dataset_dir: .
+template: qwen
+cutoff_len: 2048
+overwrite_cache: true
+preprocessing_num_workers: 16
+
+### output
+output_dir: qwen2.5-7b-medical/qdora/sft
+logging_steps: 50
+save_steps: 200
+plot_loss: true
+overwrite_output_dir: true
+
+### train (量化后可用更大batch)
+per_device_train_batch_size: 4          # 4-bit量化后可以开到4
+gradient_accumulation_steps: 4          # 有效批次 = 4 * 4 = 16
+learning_rate: 5.0e-5
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+
+### eval
+val_size: 0.05
+per_device_eval_batch_size: 4
+eval_strategy: steps
+eval_steps: 200

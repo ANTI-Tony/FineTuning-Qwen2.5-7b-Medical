@@ -1,0 +1,52 @@
+### ============================================================
+### Stage 1: DoRA + Unsloth SFT 配置 (医疗大模型)
+### 新技术: DoRA (权重分解LoRA) + Unsloth (2x加速)
+### 适用: 24GB GPU (RTX 3090/4090)
+### ============================================================
+
+### model
+model_name_or_path: Qwen2.5-7B-Instruct
+
+### method
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_target: all
+lora_rank: 16
+lora_alpha: 32                          # DoRA推荐 alpha = 2 * rank
+lora_dropout: 0.05
+
+### ============ 新技术配置 ============
+use_dora: true                          # DoRA: 权重分解LoRA，效果优于标准LoRA
+use_unsloth: true                       # Unsloth: 2x训练速度，节省80%显存
+
+### dataset
+dataset: medical_sft
+dataset_dir: .                          # dataset_info.json 所在目录
+template: qwen
+cutoff_len: 2048                        # 医疗文本较长，从1024提升到2048
+overwrite_cache: true
+preprocessing_num_workers: 16
+
+### output
+output_dir: qwen2.5-7b-medical/dora/sft
+logging_steps: 50
+save_steps: 200
+plot_loss: true
+overwrite_output_dir: true
+
+### train (24GB GPU优化配置)
+per_device_train_batch_size: 2          # 24GB可以开到2
+gradient_accumulation_steps: 8          # 有效批次 = 2 * 8 = 16
+learning_rate: 5.0e-5                   # DoRA推荐稍低学习率
+num_train_epochs: 3.0                   # 数据量20k，多训几轮
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+
+### eval
+val_size: 0.05                          # 5%验证集
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 200

@@ -1,0 +1,20 @@
+{
+  "medical_sft": {
+    "file_name": "fine_tuning_data/medical_sft.jsonl",
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "response": "output"
+    }
+  },
+  "medical_dpo": {
+    "file_name": "fine_tuning_data/medical_dpo.jsonl",
+    "ranking": true,
+    "columns": {
+      "prompt": "instruction",
+      "query": "input",
+      "chosen": "chosen",
+      "rejected": "rejected"
+    }
+  }
+}

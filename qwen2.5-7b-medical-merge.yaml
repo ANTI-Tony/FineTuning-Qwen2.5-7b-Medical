@@ -1,0 +1,17 @@
+### ============================================================
+### 权重合并配置 (医疗大模型)
+### 将 DoRA 适配器权重合并到基座模型
+### 注意: 合并时不能使用量化模型
+### ============================================================
+
+### model
+model_name_or_path: Qwen2.5-7B-Instruct
+adapter_name_or_path: qwen2.5-7b-medical/dora/dpo    # 指向 DPO 阶段的输出
+template: qwen
+finetuning_type: lora
+
+### export
+export_dir: models/qwen2.5-7b-medical-merged
+export_size: 2                          # 分片大小 (GB)
+export_device: cpu                      # 使用 CPU 导出避免显存不足
+export_legacy_format: false

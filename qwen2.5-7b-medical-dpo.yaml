@@ -1,0 +1,55 @@
+### ============================================================
+### Stage 2: DPO 偏好对齐配置 (医疗大模型)
+### 新技术: DPO (Direct Preference Optimization)
+### 作用: 让模型更好地遵循人类偏好，提升临床推理能力
+### ============================================================
+
+### model
+model_name_or_path: Qwen2.5-7B-Instruct
+adapter_name_or_path: qwen2.5-7b-medical/dora/sft     # 加载 Stage1 的 DoRA 权重
+
+### method
+stage: dpo                              # DPO 偏好优化阶段
+do_train: true
+finetuning_type: lora
+lora_target: all
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+
+### ============ 新技术配置 ============
+use_dora: true                          # 继续使用 DoRA
+use_unsloth: true                       # 继续使用 Unsloth 加速
+pref_beta: 0.1                          # DPO beta 参数，控制偏好强度
+pref_loss: sigmoid                      # DPO 损失函数类型
+
+### dataset
+dataset: medical_dpo                    # 使用 DPO 偏好数据
+dataset_dir: .
+template: qwen
+cutoff_len: 2048
+overwrite_cache: true
+preprocessing_num_workers: 16
+
+### output
+output_dir: qwen2.5-7b-medical/dora/dpo
+logging_steps: 20
+save_steps: 100
+plot_loss: true
+overwrite_output_dir: true
+
+### train (DPO 使用更低学习率)
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 5.0e-6                   # DPO 推荐更低学习率
+num_train_epochs: 1.0                   # DPO 通常只需 1 epoch
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+
+### eval
+val_size: 0.1
+per_device_eval_batch_size: 2
+eval_strategy: steps
+eval_steps: 50
